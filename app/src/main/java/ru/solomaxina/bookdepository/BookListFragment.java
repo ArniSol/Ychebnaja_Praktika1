@@ -77,8 +77,8 @@ public class BookListFragment extends Fragment {
 
         @Override
         public void onClick(View v) {
-            // Запускаем BookActivity с ID выбранной книги
-            Intent intent = BookActivity.newIntent(getActivity(), mBook.getId());
+            // Запускаем BookPagerActivity с ID выбранной книги
+            Intent intent = BookPagerActivity.newIntent(getActivity(), mBook.getId());
             startActivity(intent);
         }
     }
@@ -107,6 +107,5 @@ public class BookListFragment extends Fragment {
         public int getItemCount() {
             return mBooks.size();
         }
-
     }
 }

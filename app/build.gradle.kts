@@ -37,6 +37,7 @@ dependencies {
     implementation(libs.appcompat)
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
+    implementation("androidx.viewpager:viewpager:1.0.0")
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
