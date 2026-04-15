@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class BookPagerActivity extends FragmentActivity {
-    private static final String EXTRA_BOOK_ID = "ru.rsue.android.bookdepository.book_id";
+    private static final String EXTRA_BOOK_ID = "ru.solomaxina.android.bookdepository.book_id";
     private ViewPager mViewPager;
     private List<Book> mBooks;
 
