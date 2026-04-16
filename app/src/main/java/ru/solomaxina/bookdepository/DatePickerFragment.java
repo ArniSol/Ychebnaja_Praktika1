@@ -62,6 +62,7 @@ public class DatePickerFragment extends DialogFragment {
                         new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
+
                                 int selectedYear = mDatePicker.getYear();
                                 int selectedMonth = mDatePicker.getMonth();
                                 int selectedDay = mDatePicker.getDayOfMonth();

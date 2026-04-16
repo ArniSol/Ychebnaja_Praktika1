@@ -1,8 +1,7 @@
 package ru.solomaxina.bookdepository;
 
-import java.util.UUID;
 import java.util.Date;
-
+import java.util.UUID;
 
 public class Book {
     private UUID mId;
@@ -11,19 +10,22 @@ public class Book {
     private boolean mReaded;
 
     public Book() {
-        // Генерируем уникальный идентификатор
         mId = UUID.randomUUID();
         mDate = new Date(); // текущая дата
     }
+
     public UUID getId() {
         return mId;
     }
+
     public String getTitle() {
         return mTitle;
     }
+
     public void setTitle(String title) {
         mTitle = title;
     }
+
     public Date getDate() {
         return mDate;
     }
@@ -40,5 +42,3 @@ public class Book {
         mReaded = readed;
     }
 }
-
-

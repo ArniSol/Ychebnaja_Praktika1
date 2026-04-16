@@ -5,6 +5,9 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -42,9 +45,28 @@ public class BookFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setHasOptionsMenu(true);
         Log.d(TAG, "onCreate() вызван");
         UUID bookId = (UUID) getArguments().getSerializable(ARG_BOOK_ID);
         mBook = BookLab.get(getActivity()).getBook(bookId);
+    }
+
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        super.onCreateOptionsMenu(menu, inflater);
+        inflater.inflate(R.menu.fragment_book, menu);
+    }
+
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.menu_item_delete_book) {
+            BookLab.get(getActivity()).deleteBook(mBook);
+            getActivity().finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override
@@ -96,12 +118,10 @@ public class BookFragment extends Fragment {
         return view;
     }
 
-
     private void updateDate() {
         SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
         mDateButton.setText(sdf.format(mBook.getDate()));
     }
-
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -132,15 +152,15 @@ public class BookFragment extends Fragment {
     public void onPause() {
         super.onPause();
         Log.d(TAG, "onPause() вызван");
+        if (mBook.getTitle() != null && !mBook.getTitle().isEmpty()) {
+            Log.d(TAG, "Сохраненное название: " + mBook.getTitle());
+        }
     }
 
     @Override
     public void onStop() {
         super.onStop();
         Log.d(TAG, "onStop() вызван");
-        if (mBook.getTitle() != null && !mBook.getTitle().isEmpty()) {
-            Log.d(TAG, "Сохраненное название: " + mBook.getTitle());
-        }
     }
 
     @Override
