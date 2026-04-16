@@ -105,22 +105,17 @@ public class BookListFragment extends Fragment {
 
 
     private void updateUI() {
-        BookLab bookLab = BookLab.get(requireActivity());
+        BookLab bookLab = BookLab.get(getActivity());
         List<Book> books = bookLab.getBooks();
-
         if (mAdapter == null) {
             mAdapter = new BookAdapter(books);
             mBookRecyclerView.setAdapter(mAdapter);
         } else {
-            // ДОБАВЛЕНА СТРОКА: обновляем список книг в адаптере
             mAdapter.setBooks(books);
-            mAdapter.notifyDataSetChanged();
         }
         updateSubtitle();
     }
 
-
-    // ViewHolder
     private class BookHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
         private Book mBook;
         private TextView mTitleTextView;
@@ -161,12 +156,10 @@ public class BookListFragment extends Fragment {
         public BookAdapter(List<Book> books) {
             mBooks = books;
         }
-
-        // ДОБАВЛЕН МЕТОД setBooks()
         public void setBooks(List<Book> books) {
             mBooks = books;
+            notifyDataSetChanged(); // Современный способ — notifyDataSetChanged()
         }
-
         @Override
         public BookHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getActivity());

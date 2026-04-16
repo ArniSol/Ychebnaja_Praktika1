@@ -151,10 +151,7 @@ public class BookFragment extends Fragment {
     @Override
     public void onPause() {
         super.onPause();
-        Log.d(TAG, "onPause() вызван");
-        if (mBook.getTitle() != null && !mBook.getTitle().isEmpty()) {
-            Log.d(TAG, "Сохраненное название: " + mBook.getTitle());
-        }
+        BookLab.get(getActivity()).updateBook(mBook);
     }
 
     @Override
