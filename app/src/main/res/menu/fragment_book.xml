@@ -8,4 +8,10 @@
         android:title="Удалить"
         app:showAsAction="ifRoom" />
 
+    <item
+        android:id="@+id/menu_item_share_list"
+        android:title="Поделиться списком"
+        android:icon="@android:drawable/ic_menu_share"
+        app:showAsAction="ifRoom"/>
+
 </menu>

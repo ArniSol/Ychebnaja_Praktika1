@@ -1,25 +1,25 @@
 package ru.solomaxina.bookdepository;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.appcompat.app.AppCompatActivity;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
-import android.content.Intent;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
-import androidx.appcompat.app.AppCompatActivity;
-
 
 public class BookListFragment extends Fragment {
 
@@ -27,13 +27,11 @@ public class BookListFragment extends Fragment {
     private BookAdapter mAdapter;
     private boolean mSubtitleVisible = false;
 
-
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setHasOptionsMenu(true);
     }
-
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -53,7 +51,6 @@ public class BookListFragment extends Fragment {
         updateUI();
     }
 
-
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         super.onCreateOptionsMenu(menu, inflater);
@@ -69,7 +66,6 @@ public class BookListFragment extends Fragment {
         }
     }
 
-
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
@@ -84,11 +80,51 @@ public class BookListFragment extends Fragment {
             requireActivity().invalidateOptionsMenu();
             updateSubtitle();
             return true;
+        } else if (itemId == R.id.menu_item_share_list) {
+            shareBookList();
+            return true;
         } else {
             return super.onOptionsItemSelected(item);
         }
     }
 
+    // Метод для отправки списка книг
+    private void shareBookList() {
+        BookLab bookLab = BookLab.get(requireActivity());
+        List<Book> books = bookLab.getBooks();
+
+        if (books == null || books.isEmpty()) {
+            Toast.makeText(getActivity(),
+                    "Список книг пуст",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Формируем список книг
+        StringBuilder bookList = new StringBuilder();
+        SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
+
+        bookList.append("Мои книги:\n\n");
+
+        for (int i = 0; i < books.size(); i++) {
+            Book book = books.get(i);
+            String status = book.isReaded() ? "✓ Прочитана" : "○ Не прочитана";
+            bookList.append(i + 1).append(". ")
+                    .append(book.getTitle()).append("\n")
+                    .append("   Дата: ").append(sdf.format(book.getDate())).append("\n")
+                    .append("   Статус: ").append(status).append("\n\n");
+        }
+
+        // Создаем Intent для отправки
+        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+        shareIntent.setType("text/plain");
+        shareIntent.putExtra(Intent.EXTRA_TEXT, bookList.toString());
+        shareIntent.putExtra(Intent.EXTRA_SUBJECT, "Мой список книг");
+
+        // Создаем диалог выбора приложения
+        Intent chooserIntent = Intent.createChooser(shareIntent, "Поделиться списком книг");
+        startActivity(chooserIntent);
+    }
 
     private void updateSubtitle() {
         BookLab bookLab = BookLab.get(requireActivity());
@@ -102,7 +138,6 @@ public class BookListFragment extends Fragment {
             activity.getSupportActionBar().setSubtitle(subtitle);
         }
     }
-
 
     private void updateUI() {
         BookLab bookLab = BookLab.get(getActivity());
@@ -156,10 +191,12 @@ public class BookListFragment extends Fragment {
         public BookAdapter(List<Book> books) {
             mBooks = books;
         }
+
         public void setBooks(List<Book> books) {
             mBooks = books;
-            notifyDataSetChanged(); // Современный способ — notifyDataSetChanged()
+            notifyDataSetChanged();
         }
+
         @Override
         public BookHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             LayoutInflater layoutInflater = LayoutInflater.from(getActivity());

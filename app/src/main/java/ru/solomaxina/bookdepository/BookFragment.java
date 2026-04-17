@@ -1,8 +1,13 @@
 package ru.solomaxina.bookdepository;
 
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.text.format.DateFormat;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -10,18 +15,20 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import android.widget.CheckBox;
-import android.widget.TextView;
-import android.widget.CompoundButton;
+
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 import java.util.UUID;
-import java.util.Date;
-import android.content.Intent;
-import android.app.Activity;
 
 public class BookFragment extends Fragment {
 
@@ -29,10 +36,31 @@ public class BookFragment extends Fragment {
     private static final String ARG_BOOK_ID = "book_id";
     private static final String DIALOG_DATE = "DialogDate";
     private static final int REQUEST_DATE = 0;
+
     private Book mBook;
     private EditText mTitleField;
     private CheckBox mReadedCheckBox;
     private TextView mDateButton;
+    private Button mReportButton;
+    private Button mOpenBrowserButton; // Новая кнопка
+
+    private String getBookReport() {
+        // Определяем статус прочтения
+        String readedString;
+        if (mBook.isReaded()) {
+            readedString = getString(R.string.book_report_readed);
+        } else {
+            readedString = getString(R.string.book_report_unreaded);
+        }
+        // Форматируем дату в удобочитаемый вид
+        String dateString = DateFormat.getDateFormat(getActivity()).format(mBook.getDate());
+        // Формируем отчёт с использованием форматной строки
+        String report = getString(R.string.book_report,
+                mBook.getTitle(),
+                dateString,
+                readedString);
+        return report;
+    }
 
     public static BookFragment newInstance(UUID bookId) {
         Bundle args = new Bundle();
@@ -51,13 +79,11 @@ public class BookFragment extends Fragment {
         mBook = BookLab.get(getActivity()).getBook(bookId);
     }
 
-
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         super.onCreateOptionsMenu(menu, inflater);
         inflater.inflate(R.menu.fragment_book, menu);
     }
-
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
@@ -112,6 +138,67 @@ public class BookFragment extends Fragment {
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 mBook.setReaded(isChecked);
                 Log.d(TAG, "Прочитана: " + isChecked);
+            }
+        });
+
+        // Настройка кнопки отправки отчёта
+        mReportButton = view.findViewById(R.id.book_report);
+        mReportButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // Создаём неявный интент с действием ACTION_SEND
+                Intent intent = new Intent(Intent.ACTION_SEND);
+                intent.setType("text/plain");
+                intent.putExtra(Intent.EXTRA_TEXT, getBookReport());
+                intent.putExtra(Intent.EXTRA_SUBJECT,
+                        getString(R.string.book_report_subject));
+
+                // Проверяем, есть ли приложения для обработки интента
+                PackageManager packageManager = getActivity().getPackageManager();
+                if (intent.resolveActivity(packageManager) != null) {
+                    // Создаём диалог выбора приложения
+                    Intent chooserIntent = Intent.createChooser(intent,
+                            getString(R.string.send_report));
+                    // Запускаем выбор
+                    startActivity(chooserIntent);
+                } else {
+                    // Сообщаем пользователю, что нет подходящих приложений
+                    Toast.makeText(getActivity(),
+                            "Нет приложений для отправки сообщений",
+                            Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+
+        // Новая кнопка для открытия книги в браузере
+        mOpenBrowserButton = view.findViewById(R.id.book_open_browser);
+        mOpenBrowserButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String bookTitle = mBook.getTitle();
+
+                // Проверяем, что название книги не пустое
+                if (bookTitle == null || bookTitle.trim().isEmpty()) {
+                    Toast.makeText(getActivity(),
+                            "Сначала введите название книги",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                // Кодируем название книги для URL
+                String encodedTitle = Uri.encode(bookTitle);
+                Uri webPage = Uri.parse("https://www.google.com/search?q=" + encodedTitle);
+                Intent intent = new Intent(Intent.ACTION_VIEW, webPage);
+
+                // Проверяем, есть ли браузер для открытия ссылки
+                PackageManager packageManager = getActivity().getPackageManager();
+                if (intent.resolveActivity(packageManager) != null) {
+                    startActivity(intent);
+                } else {
+                    Toast.makeText(getActivity(),
+                            "Нет браузера для открытия ссылки",
+                            Toast.LENGTH_SHORT).show();
+                }
             }
         });
 
