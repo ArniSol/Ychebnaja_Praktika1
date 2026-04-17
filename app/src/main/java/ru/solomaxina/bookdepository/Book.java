@@ -8,9 +8,11 @@ public class Book {
     private String mTitle;
     private Date mDate;
     private boolean mReaded;
+
     public Book() {
         this(UUID.randomUUID());
     }
+
     public Book(UUID id) {
         mId = id;
         mDate = new Date();
@@ -43,5 +45,9 @@ public class Book {
 
     public void setReaded(boolean readed) {
         mReaded = readed;
+    }
+
+    public String getPhotoFilename() {
+        return "IMG_" + getId().toString() + ".jpg";
     }
 }
